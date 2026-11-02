@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S3
+
+ZIP_FILE:      CS213_A2_Part2_S3_20250003_20250335_20250484_20250532.zip
+
+ID1:           20250003
+NAME1:         Ibrahim Ayman
+FILES1:        RAM.h, RAM.cpp, Screen.h, Screen.cpp, RegisterFile.h, RegisterFile.cpp, ProgramLoader.h, ProgramLoader.cpp
+
+ID2:           20250335
+NAME2:         Taha Mohammed
+FILES2:        Types.h, Instruction.h, Instruction.cpp, CPUState.h, CPU.h, CPU.cpp
+
+ID3:           20250484
+NAME3:         Kareem Gamal
+FILES3:        ALU.h, ALU.cpp, ControlUnit.h, ControlUnit.cpp
+
+ID4:           20250532
+NAME4:         Mohammed Ibrahim
+FILES4:        Machine.h, Machine.cpp, Menu.h, Menu.cpp, A2-S3-20250003_20250335_20250484_20250532.cpp
+
+GITHUB:        https://github.com/Taha-M-H/vole-machine-simulator-cpp.git
+VIDEO_DESIGN:  https://youtu.be/Cmu8RVaK-nk
+VIDEO_GUI:

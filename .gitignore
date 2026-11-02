@@ -66,3 +66,14 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+
+
+Debug/
+Release/
+.vs/
+.vscode/
+
+cmake-build-*/
+.idea/
+*.user
