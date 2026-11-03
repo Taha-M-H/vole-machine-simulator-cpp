@@ -1,7 +1,7 @@
 #include "Screen.h"
 
 Screen::Screen() {
-  outputBuffer.clear();
+  clear();
 }
 
 void Screen::print(uint8_t value) {
