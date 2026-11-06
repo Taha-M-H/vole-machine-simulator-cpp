@@ -1,0 +1,171 @@
+@startuml
+title Vole Machine - Improved Design v2
+
+enum StepResult {
+    OK
+    HALTED
+    INVALID_INSTRUCTION
+    INVALID_BRANCH_TARGET
+}
+
+enum LoadResult {
+    OK
+    FILE_ERROR
+    ODD_ADDRESS
+    TOO_LARGE
+}
+
+enum Opcode {
+    LOAD_MEM = 0x1
+    LOAD_VAL = 0x2
+    STORE = 0x3
+    MOVE = 0x4
+    ADD_INT = 0x5
+    ADD_FLOAT = 0x6
+    BIT_OR = 0x7
+    BIT_AND = 0x8
+    BIT_XOR = 0x9
+    ROTATE = 0xA
+    JUMP = 0xB
+    HALT = 0xC
+    INVALID = 0xFF
+}
+
+class Instruction {
+    - raw: uint16_t
+    + {static} decode(raw: uint16_t): Instruction
+    + isValid(): bool
+    + getOpcode(): Opcode
+    + getR(): uint8_t
+    + getS(): uint8_t
+    + getT(): uint8_t
+    + getXY(): uint8_t
+    + getRaw(): uint16_t
+}
+
+class CPUState {
+    + pc: uint8_t
+    + ir: uint16_t
+    + halted: bool
+    + registers: std::array<uint8_t, 16>
+}
+
+class RegisterFile {
+    - regs: std::array<uint8_t, 16>
+    + get(id: uint8_t): uint8_t
+    + set(id: uint8_t, val: uint8_t): void
+    + clear(): void
+}
+
+class RAM {
+    + {static} SCREEN_ADDRESS: uint8_t = 0xFF
+    - cells: std::array<uint8_t, 256>
+    + read(address: uint8_t): uint8_t
+    + write(address: uint8_t, value: uint8_t): void
+    + clear(): void
+}
+
+class Screen {
+    - outputBuffer: std::string
+    + print(value: uint8_t): void
+    + getOutput(): std::string
+    + clear(): void
+}
+
+class ALU {
+    + addInt(a: uint8_t, b: uint8_t): uint8_t
+    + addFloat(a: uint8_t, b: uint8_t): uint8_t
+    + bitwiseAND(a: uint8_t, b: uint8_t): uint8_t
+    + bitwiseOR(a: uint8_t, b: uint8_t): uint8_t
+    + bitwiseXOR(a: uint8_t, b: uint8_t): uint8_t
+    + rotateRight(val: uint8_t, steps: uint8_t): uint8_t
+}
+
+class ControlUnit {
+    - alu: ALU
+    + execute(inst: const Instruction&, regs: RegisterFile&, ram: RAM&, screen: Screen&, pc: uint8_t&): StepResult
+    - isValidBranchTarget(address: uint8_t): bool
+}
+
+class CPU {
+    - pc: uint8_t
+    - ir: uint16_t
+    - halted: bool
+    - registers: RegisterFile
+    - cu: ControlUnit
+    + reset(): void
+    + setPC(address: uint8_t): void
+    + getPC(): uint8_t
+    + getIR(): uint16_t
+    + getRegisters(): RegisterFile&
+    + isHalted(): bool
+    + getState(): CPUState
+    + fetch(ram: const RAM&): void
+    + step(ram: RAM&, screen: Screen&): StepResult
+}
+
+class ProgramLoader {
+    + {static} load(filePath: const std::string&, ram: RAM&, address: uint8_t): LoadResult
+    + {static} isValidLoadAddress(address: uint8_t): bool
+}
+
+class Machine {
+    - cpu: CPU
+    - ram: RAM
+    - screen: Screen
+    - startAddress: uint8_t
+    + loadProgram(filePath: const std::string&, address: uint8_t): LoadResult
+    + setMemoryCell(address: uint8_t, value: uint8_t): void
+    + setRegister(id: uint8_t, value: uint8_t): void
+    + step(): StepResult
+    + runAtOnce(): StepResult
+    + reset(): void
+    + getCPU(): const CPU&
+    + getRAM(): const RAM&
+    + getScreen(): const Screen&
+}
+
+class Menu {
+    - machine: Machine&
+    + run(): void
+    - showMenu(): void
+    - handleLoad(): void
+    - handleOverwriteRegister(): void
+    - handleOverwriteMemory(): void
+    - handleRunAtOnce(): void
+    - handleRunStepByStep(): void
+    - printState(): void
+    - printMemoryMatrix(): void
+    - askExitOrLoadAnother(): bool
+    - readHex(prompt: const std::string&): uint8_t
+}
+
+' Composition
+Machine *-- "1" CPU
+Machine *-- "1" RAM
+Machine *-- "1" Screen
+CPU *-- "1" RegisterFile
+CPU *-- "1" ControlUnit
+ControlUnit *-- "1" ALU
+
+' Association
+Menu --> Machine : drives
+
+' Dependencies (one-way, ControlUnit never depends on CPU)
+Machine ..> ProgramLoader : loads via
+Machine ..> StepResult : returns
+Machine ..> LoadResult : returns
+CPU ..> RAM : fetches / passes to CU
+CPU ..> Screen : passes to CU
+CPU ..> Instruction : decodes
+CPU ..> CPUState : returns
+CPU ..> StepResult : returns
+ProgramLoader ..> RAM : writes program
+ProgramLoader ..> LoadResult : returns
+Instruction ..> Opcode : returns
+ControlUnit ..> Instruction : executes
+ControlUnit ..> RegisterFile : reads/writes
+ControlUnit ..> RAM : reads/writes
+ControlUnit ..> Screen : 3RFF output
+ControlUnit ..> StepResult : returns
+@enduml
