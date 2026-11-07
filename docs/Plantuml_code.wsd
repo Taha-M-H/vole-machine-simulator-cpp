@@ -32,7 +32,8 @@ enum Opcode {
 }
 
 class Instruction {
-    - raw: uint16_t
+- raw: uint16_t
+
     + {static} decode(raw: uint16_t): Instruction
     + isValid(): bool
     + getOpcode(): Opcode
@@ -51,22 +52,25 @@ class CPUState {
 }
 
 class RegisterFile {
-    - regs: std::array<uint8_t, 16>
-    + get(id: uint8_t): uint8_t
+- regs: std::array<uint8_t, 16>
+
+    + read(id: uint8_t) const: uint8_t
     + set(id: uint8_t, val: uint8_t): void
     + clear(): void
 }
 
 class RAM {
     + {static} SCREEN_ADDRESS: uint8_t = 0xFF
-    - cells: std::array<uint8_t, 256>
-    + read(address: uint8_t): uint8_t
+- cells: std::array<uint8_t, 256>
+
+    + read(address: uint8_t) const: uint8_t
     + write(address: uint8_t, value: uint8_t): void
     + clear(): void
 }
 
 class Screen {
-    - outputBuffer: std::string
+- outputBuffer: std::string
+
     + print(value: uint8_t): void
     + getOutput(): std::string
     + clear(): void
@@ -82,24 +86,28 @@ class ALU {
 }
 
 class ControlUnit {
-    - alu: ALU
-    + execute(inst: const Instruction&, regs: RegisterFile&, ram: RAM&, screen: Screen&, pc: uint8_t&): StepResult
-    - isValidBranchTarget(address: uint8_t): bool
+- alu: ALU
+
+    + execute(instr: const Instruction&, regs: RegisterFile&, ram: RAM&, screen: Screen&, pc: uint8_t&): StepResult
+- isValidBranchTarget(address: uint8_t): bool
+
 }
 
 class CPU {
-    - pc: uint8_t
-    - ir: uint16_t
-    - halted: bool
-    - registers: RegisterFile
-    - cu: ControlUnit
+- pc: uint8_t
+- ir: uint16_t
+- halted: bool
+- registers: RegisterFile
+- cu: ControlUnit
+
+    + CPU()
     + reset(): void
     + setPC(address: uint8_t): void
-    + getPC(): uint8_t
-    + getIR(): uint16_t
+    + getPC() const: uint8_t
+    + getIR() const: uint16_t
     + getRegisters(): RegisterFile&
-    + isHalted(): bool
-    + getState(): CPUState
+    + isHalted() const: bool
+    + getState() const: CPUState
     + fetch(ram: const RAM&): void
     + step(ram: RAM&, screen: Screen&): StepResult
 }
@@ -110,10 +118,11 @@ class ProgramLoader {
 }
 
 class Machine {
-    - cpu: CPU
-    - ram: RAM
-    - screen: Screen
-    - startAddress: uint8_t
+- cpu: CPU
+- ram: RAM
+- screen: Screen
+- startAddress: uint8_t
+
     + loadProgram(filePath: const std::string&, address: uint8_t): LoadResult
     + setMemoryCell(address: uint8_t, value: uint8_t): void
     + setRegister(id: uint8_t, value: uint8_t): void
@@ -126,18 +135,20 @@ class Machine {
 }
 
 class Menu {
-    - machine: Machine&
+- machine: Machine&
+
     + run(): void
-    - showMenu(): void
-    - handleLoad(): void
-    - handleOverwriteRegister(): void
-    - handleOverwriteMemory(): void
-    - handleRunAtOnce(): void
-    - handleRunStepByStep(): void
-    - printState(): void
-    - printMemoryMatrix(): void
-    - askExitOrLoadAnother(): bool
-    - readHex(prompt: const std::string&): uint8_t
+- showMenu(): void
+- handleLoad(): void
+- handleOverwriteRegister(): void
+- handleOverwriteMemory(): void
+- handleRunAtOnce(): void
+- handleRunStepByStep(): void
+- printState(): void
+- printMemoryMatrix(): void
+- askExitOrLoadAnother(): bool
+- readHex(prompt: const std::string&): uint8_t
+
 }
 
 ' Composition
