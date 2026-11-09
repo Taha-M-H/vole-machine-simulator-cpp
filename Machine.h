@@ -25,6 +25,7 @@ public:
     StepResult step();
     StepResult runAtOnce();
     void reset();
+    void setPC(uint8_t address);
 
     const CPU& getCPU() const;
     const RAM& getRAM() const;

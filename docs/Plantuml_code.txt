@@ -33,7 +33,6 @@ enum Opcode {
 
 class Instruction {
 - raw: uint16_t
-
     + {static} decode(raw: uint16_t): Instruction
     + isValid(): bool
     + getOpcode(): Opcode
@@ -53,7 +52,6 @@ class CPUState {
 
 class RegisterFile {
 - regs: std::array<uint8_t, 16>
-
     + read(id: uint8_t) const: uint8_t
     + set(id: uint8_t, val: uint8_t): void
     + clear(): void
@@ -62,7 +60,6 @@ class RegisterFile {
 class RAM {
     + {static} SCREEN_ADDRESS: uint8_t = 0xFF
 - cells: std::array<uint8_t, 256>
-
     + read(address: uint8_t) const: uint8_t
     + write(address: uint8_t, value: uint8_t): void
     + clear(): void
@@ -70,7 +67,6 @@ class RAM {
 
 class Screen {
 - outputBuffer: std::string
-
     + print(value: uint8_t): void
     + getOutput(): std::string
     + clear(): void
@@ -87,10 +83,8 @@ class ALU {
 
 class ControlUnit {
 - alu: ALU
-
     + execute(instr: const Instruction&, regs: RegisterFile&, ram: RAM&, screen: Screen&, pc: uint8_t&): StepResult
 - isValidBranchTarget(address: uint8_t): bool
-
 }
 
 class CPU {
@@ -99,7 +93,6 @@ class CPU {
 - halted: bool
 - registers: RegisterFile
 - cu: ControlUnit
-
     + CPU()
     + reset(): void
     + setPC(address: uint8_t): void
@@ -122,7 +115,6 @@ class Machine {
 - ram: RAM
 - screen: Screen
 - startAddress: uint8_t
-
     + loadProgram(filePath: const std::string&, address: uint8_t): LoadResult
     + setMemoryCell(address: uint8_t, value: uint8_t): void
     + setRegister(id: uint8_t, value: uint8_t): void
@@ -136,7 +128,6 @@ class Machine {
 
 class Menu {
 - machine: Machine&
-
     + run(): void
 - showMenu(): void
 - handleLoad(): void
@@ -148,7 +139,37 @@ class Menu {
 - printMemoryMatrix(): void
 - askExitOrLoadAnother(): bool
 - readHex(prompt: const std::string&): uint8_t
+}
 
+class MainWindow {
+- machine: Machine
+- lastState: CPUState
+- state: RunState
+- lastFile: QString
+- loadAddr: int
+- progEnd: int
+- visited: std::array<bool, 256>
+- memFlash: std::array<float, 256>
+- regFlash: std::array<float, 16>
+- runTimer: QTimer
+- fadeTimer: QTimer
+
+    + openFile(path: const QString&): bool
+    + stepOnce(): void
+    + toggleRun(): void
+- loadFile(path: const QString&, addr: int): bool
+- restart(): void
+- clearMachine(): void
+- stepCore(): StepResult
+- handleResult(r: StepResult): void
+- tick(): void
+- memoryEdited(item: QTableWidgetItem*): void
+- registerEdited(i: int): void
+- pcEdited(): void
+- refresh(): void
+- paint(): void
+- updateProgramRows(): void
+- updateInspector(): void
 }
 
 ' Composition
@@ -158,6 +179,7 @@ Machine *-- "1" Screen
 CPU *-- "1" RegisterFile
 CPU *-- "1" ControlUnit
 ControlUnit *-- "1" ALU
+MainWindow *-- "1" Machine : owns
 
 ' Association
 Menu --> Machine : drives
@@ -179,4 +201,9 @@ ControlUnit ..> RegisterFile : reads/writes
 ControlUnit ..> RAM : reads/writes
 ControlUnit ..> Screen : 3RFF output
 ControlUnit ..> StepResult : returns
+
+MainWindow ..> StepResult : handles
+MainWindow ..> LoadResult : handles
+MainWindow ..> CPUState : displays
+MainWindow ..> Instruction : describes
 @enduml
