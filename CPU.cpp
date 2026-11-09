@@ -57,7 +57,7 @@ StepResult CPU::step(RAM& ram , Screen& screen) {
     if (!instruction.isValid()) {return StepResult::INVALID_INSTRUCTION;}
 
     pc = static_cast<uint8_t>(pc + 2);
-    return cu.execute(instruction, registers, ram, screen, pc);
+    StepResult result = cu.execute(instruction, registers, ram, screen, pc);
     if (result == StepResult::HALTED) halted = true;
     return result;
 }

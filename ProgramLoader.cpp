@@ -16,18 +16,43 @@ LoadResult ProgramLoader::load(const std::string &filePath, RAM &ram, uint8_t ad
   std::vector <uint8_t> bytes; 
 
   while (file >> hexToken) {
-    uint8_t byteValue = static_cast<uint8_t>(std::stoul(hexToken, nullptr, 16));
-    bytes.push_back(byteValue);
+  
+    if (hexToken[0] == ';') {
+      std::string restOfLine;
+      std::getline(file, restOfLine);
+      continue;
+    }
+
+    size_t semicolonPos = hexToken.find(';');
+    if (semicolonPos != std::string::npos) {
+      hexToken = hexToken.substr(0, semicolonPos);
+      std::string restOfLine;
+      std::getline(file, restOfLine);
+    }
+    
+    if (hexToken.empty()) {
+      continue;
+    }
+
+    if (hexToken.length() == 4) {
+      uint8_t b1 = static_cast<uint8_t>(std::stoul(hexToken.substr(0, 2), nullptr, 16));
+      uint8_t b2 = static_cast<uint8_t>(std::stoul(hexToken.substr(2, 2), nullptr, 16));
+      bytes.push_back(b1);
+      bytes.push_back(b2);
+    } else {
+      uint8_t byteValue = static_cast<uint8_t>(std::stoul(hexToken, nullptr, 16));
+      bytes.push_back(byteValue);
+    }
   }
 
   file.close();
 
-  if (address + bytes.size() >= RAM::SCREEN_ADDRESS) {
+  if (static_cast<size_t>(address) + bytes.size() > RAM::SCREEN_ADDRESS) {
     return LoadResult::TOO_LARGE;
   }
 
-  for (int i = 0; i < bytes.size(); i++) {
-    ram.write(address + i, bytes[i]);
+  for (size_t i = 0; i < bytes.size(); i++) {
+    ram.write(static_cast<uint8_t>(address + i), bytes[i]);
   }
 
   return LoadResult::OK;

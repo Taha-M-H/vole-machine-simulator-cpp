@@ -6,8 +6,8 @@
 class Instruction {
     private:
         uint16_t raw = 0;
-        Instruction(uint16_t raw);
     public:
+        Instruction(uint16_t raw);
         static Instruction decode(uint16_t  raw);
         bool     isValid()   const;
         Opcode   getOpcode() const;

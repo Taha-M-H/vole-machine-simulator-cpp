@@ -12,20 +12,24 @@ StepResult ControlUnit::execute(const Instruction& inst, RegisterFile& regs, RAM
     uint8_t xy = inst.getXY();
 
     switch (opcode) {
-        case Opcode::LOAD:
+        case Opcode::LOAD_MEM:
             regs.set(r, ram.read(xy));
             break;
 
-        case Opcode::LOAD_IMMEDIATE:
+        case Opcode::LOAD_VAL:
             regs.set(r, xy);
             break;
 
         case Opcode::STORE:
-            ram.write(xy, regs.get(r));
+            if (xy == RAM::SCREEN_ADDRESS) {
+                screen.print(regs.get(r));
+            } else {
+                ram.write(xy, regs.get(r));
+            }
             break;
 
         case Opcode::MOVE:
-            regs.set(r, regs.get(s));
+            regs.set(s, regs.get(r));
             break;
 
         case Opcode::ADD_INT:
@@ -36,35 +40,27 @@ StepResult ControlUnit::execute(const Instruction& inst, RegisterFile& regs, RAM
             regs.set(r, alu.addFloat(regs.get(s), regs.get(t)));
             break;
 
-        case Opcode::OR:
+        case Opcode::BIT_OR:
             regs.set(r, alu.bitwiseOR(regs.get(s), regs.get(t)));
             break;
 
-        case Opcode::AND:
+        case Opcode::BIT_AND:
             regs.set(r, alu.bitwiseAND(regs.get(s), regs.get(t)));
             break;
 
-        case Opcode::XOR:
+        case Opcode::BIT_XOR:
             regs.set(r, alu.bitwiseXOR(regs.get(s), regs.get(t)));
             break;
 
-        case Opcode::ROTATE_RIGHT:
-            regs.set(r, alu.rotateRight(regs.get(s), xy));
+        case Opcode::ROTATE:
+            regs.set(r, alu.rotateRight(regs.get(r), xy & 0x0F));
             break;
 
         case Opcode::JUMP:
-            if (isValidBranchTarget(xy)) {
-                pc = xy;
-                return StepResult::SUCCESS;
-            } else {
-                return StepResult::INVALID_BRANCH_TARGET;
-            }
-
-        case Opcode::JUMP_IF_ZERO:
-            if (regs.get(r) == 0) {
+            if (regs.get(r) == regs.get(0)) {
                 if (isValidBranchTarget(xy)) {
                     pc = xy;
-                    return StepResult::SUCCESS;
+                    return StepResult::OK;
                 } else {
                     return StepResult::INVALID_BRANCH_TARGET;
                 }
@@ -78,5 +74,5 @@ StepResult ControlUnit::execute(const Instruction& inst, RegisterFile& regs, RAM
             return StepResult::INVALID_INSTRUCTION;
     }
 
-    return StepResult::SUCCESS;
+    return StepResult::OK;
 }
