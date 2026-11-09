@@ -4,13 +4,7 @@
 #include <cstdint>
 #include <string>
 #include "RAM.h"
-
-enum class LoadResult {
-  OK,
-  FILE_ERROR,
-  ODD_ADDRESS,
-  TOO_LARGE
-};
+#include "Types.h"
 
 class ProgramLoader {
   public:

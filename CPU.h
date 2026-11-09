@@ -13,7 +13,6 @@
 
 class CPU {
 private:
-    CPU();
     uint8_t pc=0;
     uint16_t ir=0;
     bool halted;
@@ -22,6 +21,7 @@ private:
 
 
 public:
+    CPU();
     void reset();
     void setPC(uint8_t address);
     uint8_t getPC() const;
