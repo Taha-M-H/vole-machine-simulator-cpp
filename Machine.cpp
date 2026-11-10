@@ -10,12 +10,19 @@ LoadResult Machine::loadProgram(const std::string& filePath, uint8_t address) {
     return res;
 }
 
+
+
+
 void Machine::setMemoryCell(uint8_t address, uint8_t value) {
     ram.write(address, value);
 }
 
 void Machine::setRegister(uint8_t id, uint8_t value) {
     cpu.getRegisters().set(id, value);
+}
+
+void Machine::setPC(uint8_t address) {
+    cpu.setPC(address);
 }
 
 StepResult Machine::step() {
